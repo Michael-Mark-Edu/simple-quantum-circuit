@@ -120,7 +120,19 @@ function Circuit() {
                         const id = `${col}-${row}`
                         return (
                           <GateSlot key={id} id={id}>
-                            {slots[row][col] ? <Gate id={id} gateType={slots[row][col]} /> : null}
+                            {slots[row][col] ? (
+                                <Gate
+                                    id={id}
+                                    gateType={slots[row][col]!}
+                                    onDelete={() => {
+                                        setSlots((previousSlots) => {
+                                            const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
+                                            modifiedSlots[row][col] = null
+                                            return modifiedSlots
+                                        })
+                                    }}
+                                />
+                            ) : null}
                           </GateSlot>
                         )
                     })
