@@ -108,6 +108,10 @@ function Circuit() {
 
                 <div className='bg-gray-200 h-20 mb-5'>
                     <Gate id='palette-I' gateType={GateType.I}/>
+                    <Gate id='palette-H' gateType={GateType.H}/>
+                    <Gate id='palette-X' gateType={GateType.X}/>
+                    <Gate id='palette-Y' gateType={GateType.Y}/>
+                    <Gate id='palette-Z' gateType={GateType.Z}/>
                 </div>
 
                 <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
