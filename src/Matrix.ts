@@ -54,7 +54,7 @@ class Matrix {
     }
 
     public Mult(right: Matrix): Matrix {
-        if (this.Height() != right.Width()) {
+        if (this.Width() != right.Height()) {
             throw 'Left matrix must have row count equal to right matrix column count'
         }
 

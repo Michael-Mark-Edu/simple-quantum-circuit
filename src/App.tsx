@@ -1,45 +1,39 @@
 import Complex from './Complex.ts'
 import Matrix from './Matrix.ts'
+import Gate from './Gate.tsx'
+import GateSlot from './GateSlot.tsx'
+
+import {useState} from 'react'
+import {DragDropProvider} from '@dnd-kit/react'
 
 function App() {
-    const a = new Matrix([
-        [new Complex(0, 0), new Complex(0, 1)],
-        [new Complex(0, -1), new Complex(0, 0)]
-    ])
+    const [isDropped, setIsDropped] = useState(false);
 
-    const b = new Matrix([
-        [new Complex(1, 0), new Complex(1, 0)],
-        [new Complex(1, 0), new Complex(-1, 0)]
-    ])
-
-    const c = new Matrix([
-        [new Complex(2, 0)],
-        [new Complex(3, 0)]
-    ])
-
-    const d = new Matrix([
-        [new Complex(2, 0), new Complex(3, 0)]
-    ])
-
-    const ab = a.Mult(b)
-    const ba = b.Mult(a)
-    const cd = c.Mult(d)
-    const dc = d.Mult(c)
-
-    console.log(ab.toString());
-    console.log(ba.toString());
-    console.log(cd.toString());
-    console.log(dc.toString());
-
-    console.log(ab.Add(ab).toString());
-    console.log(ab.Add(ab).ScalarMult(new Complex(7, 0)).toString());
+    // let state = new Matrix([
+    //     [new Complex(0, 0), new Complex(1, 0)]
+    // ])
+    //
+    // let hadamard = new Matrix([
+    //     [new Complex(1, 0), new Complex(1, 0)],
+    //     [new Complex(1, 0), new Complex(-1, 0)]
+    // ]).ScalarMult(new Complex(1 / Math.SQRT2, 0))
+    //
+    // state = hadamard.Mult(state)
 
     return (
         <>
-            <p>{ab.toString()}</p>
-            <p>{ba.toString()}</p>
-            <p>{cd.toString()}</p>
-            <p>{dc.toString()}</p>
+            <DragDropProvider
+                onDragEnd={(event) => {
+                    if (event.canceled) return;
+                    const {target} = event.operation;
+                    setIsDropped(target?.id === 'droppable');
+                }}
+            >
+                {!isDropped && <Gate />}
+                <GateSlot id='droppable'>
+                    {isDropped && <Gate />}
+                </GateSlot>
+            </DragDropProvider>
         </>
     )
 }
