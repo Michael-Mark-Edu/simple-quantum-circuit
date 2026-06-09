@@ -34,6 +34,25 @@ class Matrix {
         return this.data[0].length
     }
 
+    public Add(right: Matrix): Matrix {
+        if (this.Height() != right.Height()) {
+            throw 'Matrix addition requires equal-height matrices'
+        }
+        if (this.Width() != right.Width()) {
+            throw 'Matrix addition requires equal-width matrices'
+        }
+
+        let data: Complex[][] = []
+        for (let i = 0; i < right.Width(); i++) {
+            data.push([])
+            for (let j = 0; j < this.Height(); j++) {
+                data[i][j] = this.data[i][j].Add(right.data[i][j])
+            }
+        }
+
+        return new Matrix(data)
+    }
+
     public Mult(right: Matrix): Matrix {
         if (this.Height() != right.Width()) {
             throw 'Left matrix must have row count equal to right matrix column count'
@@ -51,6 +70,16 @@ class Matrix {
         }
 
         return new Matrix(data)
+    }
+
+    public ScalarMult(scalar: Complex): Matrix {
+        for (let i = 0; i < this.Width(); i++) {
+            for (let j = 0; j < this.Height(); j++) {
+                this.data[i][j] = this.data[i][j].Mult(scalar)
+            }
+        }
+
+        return this
     }
 }
 

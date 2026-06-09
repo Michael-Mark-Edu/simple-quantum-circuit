@@ -31,6 +31,9 @@ function App() {
     console.log(cd.toString());
     console.log(dc.toString());
 
+    console.log(ab.Add(ab).toString());
+    console.log(ab.Add(ab).ScalarMult(new Complex(7, 0)).toString());
+
     return (
         <>
             <p>{ab.toString()}</p>
