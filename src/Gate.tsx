@@ -6,7 +6,7 @@ function Gate() {
     })
 
     return (
-        <button ref={ref}>
+        <button ref={ref} className='bg-gray-500 w-20 h-20'>
             H
         </button>
     )
