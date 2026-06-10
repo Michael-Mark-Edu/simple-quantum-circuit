@@ -81,6 +81,27 @@ class Matrix {
 
         return this
     }
+
+    public TensorProduct(right: Matrix): Matrix {
+        const final_width = this.Width() * right.Width()
+        const final_height = this.Height() * right.Height()
+        let data: Complex[][] = Array.from({ length: final_width }, () =>
+            Array.from({ length: final_height }, () => new Complex(0, 0)
+        ))
+
+        for (let lx = 0; lx < this.Width(); lx++) {
+            for (let ly = 0; ly < this.Height(); ly++) {
+                for (let rx = 0; rx < right.Width(); rx++) {
+                    for (let ry = 0; ry < right.Height(); ry++) {
+                        data[lx * right.Width() + rx][ly * right.Height() + ry]
+                            = this.data[lx][ly].Mult(right.data[rx][ry])
+                    }
+                }
+            }
+        }
+
+        return new Matrix(data)
+    }
 }
 
 export default Matrix

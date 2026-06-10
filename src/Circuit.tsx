@@ -1,6 +1,8 @@
 import Gate from './Gate.tsx'
 import GateSlot from './GateSlot.tsx'
 import GateType, {type GateTypeValue} from './GateType.ts'
+import Matrix from './Matrix.ts'
+import Complex from './Complex.ts'
 
 import {useState, useEffect} from 'react'
 import {DragDropProvider, DragOverlay} from '@dnd-kit/react'
