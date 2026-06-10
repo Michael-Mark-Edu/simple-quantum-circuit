@@ -28,9 +28,52 @@ function parsePaletteGateType(id: string): GateTypeValue | null {
     return null
 }
 
+function makeZeroState() {
+    return new Matrix([[new Complex(1, 0), new Complex(0, 0)]])
+}
+
+function makeOneState() {
+    return new Matrix([[new Complex(0, 0), new Complex(1, 0)]])
+}
+
+function makePlusState() {
+    const scale = new Complex(Math.SQRT1_2, 0)
+    return new Matrix([[new Complex(1, 0), new Complex(1, 0)]]).ScalarMult(scale)
+}
+
+function makeMinusState() {
+    const scale = new Complex(Math.SQRT1_2, 0)
+    return new Matrix([[new Complex(1, 0), new Complex(-1, 0)]]).ScalarMult(scale)
+}
+
+function makeIState() {
+    const scale = new Complex(Math.SQRT1_2, 0)
+    return new Matrix([[new Complex(1, 0), new Complex(0, 1)]]).ScalarMult(scale)
+}
+
+function makeMinusIState() {
+    const scale = new Complex(Math.SQRT1_2, 0)
+    return new Matrix([[new Complex(1, 0), new Complex(0, -1)]]).ScalarMult(scale)
+}
+
+const INITIAL_STATE_PRESETS = [
+    [
+        {label: '∣0❭', makeState: makeZeroState},
+        {label: '∣1❭', makeState: makeOneState},
+    ],
+    [
+        {label: '∣+❭', makeState: makePlusState},
+        {label: '∣-❭', makeState: makeMinusState},
+    ],
+    [
+        {label: '∣i❭', makeState: makeIState},
+        {label: '∣-i❭', makeState: makeMinusIState},
+    ],
+]
+
 function calculateState(startState: Array<Matrix>, slots: Array<Array<GateTypeValue | null>>): Matrix {
     let state: Matrix = new Matrix([[new Complex(1, 0)]])
-    const reversed = startState.reverse()
+    const reversed = [...startState].reverse()
 
     for (let i = 0; i < startState.length; i++) {
         let qubit = reversed[i]
@@ -111,8 +154,8 @@ function Circuit() {
     const [draggedSourceSlot, setDraggedSourceSlot] = useState<{row: number, col: number} | null>(null)
 
     const [startState, setStartState] = useState<Array<Matrix>>([
-        new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
-        new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
+        makeZeroState(),
+        makeZeroState(),
     ])
     const [endState, setEndState] = useState<Matrix>(
         new Matrix([[new Complex(1, 0), new Complex(0, 0), new Complex(0, 0), new Complex(0, 0)]]),
@@ -131,13 +174,22 @@ function Circuit() {
             let col = tempSlots[i]
             while (col.length > circuitHeight) col.pop()
             while (col.length < circuitHeight) col.push(null)
-
-            let qubits = Array.from({ length: circuitHeight }, () => new Matrix([[new Complex(1, 0), new Complex(0, 0)]]))
-            setStartState(qubits)
         }
 
         setSlots(tempSlots)
     }, [circuitWidth, circuitHeight])
+
+    useEffect(() => {
+        setStartState(previousStates => {
+            const nextStates = previousStates.slice(0, circuitHeight)
+
+            while (nextStates.length < circuitHeight) {
+                nextStates.push(makeZeroState())
+            }
+
+            return nextStates
+        })
+    }, [circuitHeight])
 
     useEffect(() => {
         const state = calculateState(startState, slots)
@@ -239,29 +291,61 @@ function Circuit() {
                     <Gate id='palette-•' gateType={GateType.Control}/>
                 </div>
 
-                <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
-                {Array.from({ length: slots[0]?.length ?? 0 }, (_, row) =>
-                    Array.from({ length: slots.length }, (_, col) => {
-                        const id = `${col}-${row}`
-                        return (
-                          <GateSlot key={id} id={id}>
-                            {slots[col][row] ? (
-                                <Gate
-                                    id={id}
-                                    gateType={slots[col][row]!}
-                                    onDelete={() => {
-                                        setSlots((previousSlots) => {
-                                            const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                                            modifiedSlots[col][row] = null
-                                            return modifiedSlots
-                                        })
-                                    }}
-                                />
-                            ) : null}
-                          </GateSlot>
-                        )
-                    })
-                )}
+                <div className='flex items-start gap-2'>
+                    <div className='flex flex-col gap-2'>
+                        {Array.from({ length: circuitHeight }, (_, row) => (
+                            <div key={row} className='h-20 grid grid-cols-3 gap-1 items-center'>
+                                {INITIAL_STATE_PRESETS.map((pair) => (
+                                    <div key={pair[0].label} className='flex flex-col gap-1'>
+                                        {pair.map(({label, makeState}) => {
+                                            const isSelected = startState[row]?.toString() === makeState().toString()
+
+                                            return (
+                                                <button
+                                                    key={label}
+                                                    className={`px-2 py-1 text-sm border ${isSelected ? 'bg-gray-600 text-white border-gray-700' : 'bg-gray-300 border-gray-400'}`}
+                                                    onClick={() => {
+                                                        setStartState(previousStates => {
+                                                            const nextStates = [...previousStates]
+                                                            nextStates[row] = makeState()
+                                                            return nextStates
+                                                        })
+                                                    }}
+                                                >
+                                                    {label}
+                                                </button>
+                                            )
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
+                    {Array.from({ length: slots[0]?.length ?? 0 }, (_, row) =>
+                        Array.from({ length: slots.length }, (_, col) => {
+                            const id = `${col}-${row}`
+                            return (
+                              <GateSlot key={id} id={id}>
+                                {slots[col][row] ? (
+                                    <Gate
+                                        id={id}
+                                        gateType={slots[col][row]!}
+                                        onDelete={() => {
+                                            setSlots((previousSlots) => {
+                                                const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
+                                                modifiedSlots[col][row] = null
+                                                return modifiedSlots
+                                            })
+                                        }}
+                                    />
+                                ) : null}
+                              </GateSlot>
+                            )
+                        })
+                    )}
+                    </div>
                 </div>
 
                 <DragOverlay>
