@@ -7,11 +7,19 @@ class Complex {
         this.im = im
     }
 
-    public toString(): string {
-        if (this.im >= 0) {
-            return `${this.re}+${this.im}i`
+    public toString(decimalPoints: number | null = null): string {
+        if (decimalPoints === null) {
+            if (this.im >= 0) {
+                return `${this.re}+${this.im}i`
+            } else {
+                return `${this.re}-${-this.im}i`
+            }
         } else {
-            return `${this.re}-${-this.im}i`
+            if (this.im >= 0) {
+                return `${this.re.toFixed(decimalPoints)}+${this.im.toFixed(decimalPoints)}i`
+            } else {
+                return `${this.re.toFixed(decimalPoints)}-${-this.im.toFixed(decimalPoints)}i`
+            }
         }
     }
 

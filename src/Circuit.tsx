@@ -114,7 +114,9 @@ function Circuit() {
         new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
         new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
     ])
-    const [endState, setEndState] = useState<Matrix>()
+    const [endState, setEndState] = useState<Matrix>(
+        new Matrix([[new Complex(1, 0), new Complex(0, 0), new Complex(0, 0), new Complex(0, 0)]]),
+    )
 
     useEffect(() => {
         let tempSlots = slots.map(row => [...row])
@@ -140,7 +142,6 @@ function Circuit() {
     useEffect(() => {
         const state = calculateState(startState, slots)
         setEndState(state)
-        console.log(state.toString())
     }, [startState, slots])
 
     return (
@@ -268,6 +269,14 @@ function Circuit() {
                 </DragOverlay>
 
             </DragDropProvider>
+
+            {endState.data.map(col => {
+                let i = 0
+                return col.map(cell =>
+                    <p key={i}>|{(i++).toString(2).padStart(circuitHeight, '0')}&gt;:&nbsp;
+                        {cell.toString(4)} ({(cell.SquareMagnitude() * 100).toFixed(2)}%)</p>
+                )
+            })}
         </>
     )
 }
