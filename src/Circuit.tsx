@@ -56,6 +56,29 @@ function makeMinusIState() {
     return new Matrix([[new Complex(1, 0), new Complex(0, -1)]]).ScalarMult(scale)
 }
 
+function makePauliFractionalRoot(pauli: 'X' | 'Y' | 'Z', omega: Complex) {
+    const alpha = new Complex((1 + omega.re) / 2, omega.im / 2)
+    const beta = new Complex((1 - omega.re) / 2, -omega.im / 2)
+
+    switch (pauli) {
+        case 'X':
+            return new Matrix([
+                [alpha, beta],
+                [beta, alpha],
+            ])
+        case 'Y':
+            return new Matrix([
+                [alpha, new Complex(0, 1).Mult(beta)],
+                [new Complex(0, -1).Mult(beta), alpha],
+            ])
+        case 'Z':
+            return new Matrix([
+                [new Complex(1, 0), new Complex(0, 0)],
+                [new Complex(0, 0), omega],
+            ])
+    }
+}
+
 const INITIAL_STATE_PRESETS = [
     [
         {label: '∣0❭', makeState: makeZeroState},
@@ -112,13 +135,30 @@ function calculateState(startState: Array<Matrix>, slots: Array<Array<GateTypeVa
                         [new Complex(0, 0), new Complex(-1, 0)]
                     ])
                     break
+                case 'X 1/2':
+                    gate = makePauliFractionalRoot('X', new Complex(0, 1))
+                    break
+                case 'Y 1/2':
+                    gate = makePauliFractionalRoot('Y', new Complex(0, 1))
+                    break
+                case 'S':
+                    gate = makePauliFractionalRoot('Z', new Complex(0, 1))
+                    break
+                case 'X 1/4':
+                    gate = makePauliFractionalRoot('X', new Complex(Math.SQRT1_2, Math.SQRT1_2))
+                    break
+                case 'Y 1/4':
+                    gate = makePauliFractionalRoot('Y', new Complex(Math.SQRT1_2, Math.SQRT1_2))
+                    break
+                case 'T':
+                    gate = makePauliFractionalRoot('Z', new Complex(Math.SQRT1_2, Math.SQRT1_2))
+                    break
                 default:
                     gate = new Matrix([
                         [new Complex(1, 0), new Complex(0, 0)],
                         [new Complex(0, 0), new Complex(1, 0)]
                     ])
                     break
-
             }
 
             if (gateType === '•') {
@@ -288,6 +328,12 @@ function Circuit() {
                     <Gate id='palette-X' gateType={GateType.X}/>
                     <Gate id='palette-Y' gateType={GateType.Y}/>
                     <Gate id='palette-Z' gateType={GateType.Z}/>
+                    <Gate id='palette-X 1/2' gateType={GateType.X2}/>
+                    <Gate id='palette-Y 1/2' gateType={GateType.Y2}/>
+                    <Gate id='palette-S' gateType={GateType.Z2}/>
+                    <Gate id='palette-X 1/4' gateType={GateType.X4}/>
+                    <Gate id='palette-Y 1/4' gateType={GateType.Y4}/>
+                    <Gate id='palette-T' gateType={GateType.Z4}/>
                     <Gate id='palette-•' gateType={GateType.Control}/>
                 </div>
 
