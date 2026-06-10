@@ -28,6 +28,69 @@ function parsePaletteGateType(id: string): GateTypeValue | null {
     return null
 }
 
+function calculateState(startState: Array<Matrix>, slots: Array<Array<GateTypeValue | null>>): Matrix {
+    let state: Matrix = new Matrix([[new Complex(1, 0)]])
+    const reversed = startState.reverse()
+
+    for (let i = 0; i < startState.length; i++) {
+        let qubit = reversed[i]
+        state = state.TensorProduct(qubit)
+    }
+
+    for (let col = 0; col < slots.length; col++) {
+        let operation: Matrix = new Matrix([[new Complex(1, 0)]])
+        for (let row = slots[col].length - 1; row >= 0; row--) {
+            const gateType = slots[col][row]
+            let gate: Matrix
+
+            switch (gateType) {
+                case 'I':
+                    gate = new Matrix([
+                        [new Complex(1, 0), new Complex(0, 0)],
+                        [new Complex(0, 0), new Complex(1, 0)]
+                    ])
+                    break
+                case 'H':
+                    gate = new Matrix([
+                        [new Complex(1, 0), new Complex(1, 0)],
+                        [new Complex(1, 0), new Complex(-1, 0)]
+                    ]).ScalarMult(new Complex(Math.SQRT1_2, 0))
+                    break
+                case 'X':
+                    gate = new Matrix([
+                        [new Complex(0, 0), new Complex(1, 0)],
+                        [new Complex(1, 0), new Complex(0, 0)]
+                    ])
+                    break
+                case 'Y':
+                    gate = new Matrix([
+                        [new Complex(0, 0), new Complex(0, 1)],
+                        [new Complex(0, -1), new Complex(0, 0)]
+                    ])
+                    break
+                case 'Z':
+                    gate = new Matrix([
+                        [new Complex(1, 0), new Complex(0, 0)],
+                        [new Complex(0, 0), new Complex(-1, 0)]
+                    ])
+                    break
+                default:
+                    gate = new Matrix([
+                        [new Complex(1, 0), new Complex(0, 0)],
+                        [new Complex(0, 0), new Complex(1, 0)]
+                    ])
+                    break
+            }
+
+            operation = operation.TensorProduct(gate)
+        }
+
+        state = operation.Mult(state)
+    }
+
+    return state
+}
+
 function Circuit() {
     const [circuitWidth, setCircuitWidth] = useState<number>(2)
     const [circuitHeight, setCircuitHeight] = useState<number>(2)
@@ -35,6 +98,12 @@ function Circuit() {
     const [slots, setSlots] = useState<Array<Array<GateTypeValue | null>>>([[null, null], [null, null]])
     const [draggedGateType, setDraggedGateType] = useState<GateTypeValue | null>(null)
     const [draggedSourceSlot, setDraggedSourceSlot] = useState<{row: number, col: number} | null>(null)
+
+    const [startState, setStartState] = useState<Array<Matrix>>([
+        new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
+        new Matrix([[new Complex(1, 0), new Complex(0, 0)]]),
+    ])
+    const [endState, setEndState] = useState<Matrix>()
 
     useEffect(() => {
         let tempSlots = slots.map(row => [...row])
@@ -49,10 +118,19 @@ function Circuit() {
             let col = tempSlots[i]
             while (col.length > circuitHeight) col.pop()
             while (col.length < circuitHeight) col.push(null)
+
+            let qubits = Array.from({ length: circuitHeight }, () => new Matrix([[new Complex(1, 0), new Complex(0, 0)]]))
+            setStartState(qubits)
         }
 
         setSlots(tempSlots)
     }, [circuitWidth, circuitHeight])
+
+    useEffect(() => {
+        const state = calculateState(startState, slots)
+        setEndState(state)
+        console.log(state.toString())
+    }, [startState, slots])
 
     return (
         <>
