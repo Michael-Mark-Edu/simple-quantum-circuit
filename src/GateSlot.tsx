@@ -6,11 +6,10 @@ function GateSlot({id, children}: any) {
     });
 
     return (
-        <div ref={ref} className='bg-gray-300 w-20 h-20'>
+        <div ref={ref} className='relative z-10 bg-gray-300 border-black border-2 w-20 h-20 box-border'>
             {children}
         </div>
     );
 }
 
 export default GateSlot
-

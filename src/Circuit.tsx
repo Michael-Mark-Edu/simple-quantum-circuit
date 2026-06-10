@@ -322,34 +322,42 @@ function Circuit() {
                         ))}
                     </div>
 
-                    <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
-                    {Array.from({ length: slots[0]?.length ?? 0 }, (_, row) =>
-                        Array.from({ length: slots.length }, (_, col) => {
-                            const id = `${col}-${row}`
-                            return (
-                              <GateSlot key={id} id={id}>
-                                {slots[col][row] ? (
-                                    <Gate
-                                        id={id}
-                                        gateType={slots[col][row]!}
-                                        onDelete={() => {
-                                            setSlots((previousSlots) => {
-                                                const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                                                modifiedSlots[col][row] = null
-                                                return modifiedSlots
-                                            })
-                                        }}
-                                    />
-                                ) : null}
-                              </GateSlot>
-                            )
-                        })
-                    )}
+                    <div className='flex flex-col gap-2 justify-start content-start'>
+                        {Array.from({ length: circuitHeight }, (_, row) => (
+                            <div key={row} className='relative inline-grid gap-2 items-center' style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
+                                <div
+                                    aria-hidden='true'
+                                    className='pointer-events-none absolute top-1/2 z-0 h-0.5 -translate-y-1/2 bg-black/100'
+                                    style={{left: '-0.5rem', right: '-0.5rem'}}
+                                />
+                                {Array.from({ length: circuitWidth }, (_, col) => {
+                                    const id = `${col}-${row}`
+                                    const slot = slots[col]?.[row] ?? null
+                                    return (
+                                        <GateSlot key={id} id={id}>
+                                            {slot ? (
+                                                <Gate
+                                                    id={id}
+                                                    gateType={slot}
+                                                    onDelete={() => {
+                                                        setSlots((previousSlots) => {
+                                                            const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
+                                                            modifiedSlots[col][row] = null
+                                                            return modifiedSlots
+                                                        })
+                                                    }}
+                                                />
+                                            ) : null}
+                                        </GateSlot>
+                                    )
+                                })}
+                            </div>
+                        ))}
                     </div>
                 </div>
 
                 <DragOverlay>
-                    {draggedGateType ? <button className='bg-gray-500 w-20 h-20 pointer-events-none'>{draggedGateType}</button> : null}
+                    {draggedGateType ? <button className='text-2xl bg-white border-black border-2 mr-2 w-20 h-20 box-border pointer-events-none'>{draggedGateType}</button> : null}
                 </DragOverlay>
 
             </DragDropProvider>
