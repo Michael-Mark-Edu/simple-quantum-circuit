@@ -39,17 +39,12 @@ function calculateState(startState: Array<Matrix>, slots: Array<Array<GateTypeVa
 
     for (let col = 0; col < slots.length; col++) {
         let operation: Matrix = new Matrix([[new Complex(1, 0)]])
+        let controls: Array<number> = []
         for (let row = slots[col].length - 1; row >= 0; row--) {
             const gateType = slots[col][row]
             let gate: Matrix
 
             switch (gateType) {
-                case 'I':
-                    gate = new Matrix([
-                        [new Complex(1, 0), new Complex(0, 0)],
-                        [new Complex(0, 0), new Complex(1, 0)]
-                    ])
-                    break
                 case 'H':
                     gate = new Matrix([
                         [new Complex(1, 0), new Complex(1, 0)],
@@ -80,9 +75,25 @@ function calculateState(startState: Array<Matrix>, slots: Array<Array<GateTypeVa
                         [new Complex(0, 0), new Complex(1, 0)]
                     ])
                     break
+
+            }
+
+            if (gateType === '•') {
+                controls.push(Math.pow(2, row))
             }
 
             operation = operation.TensorProduct(gate)
+        }
+
+        const controlMask = controls.reduce((mask, control) => mask | control, 0)
+
+        for (let basis = 0; basis < operation.Width(); basis++) {
+            if ((basis & controlMask) !== controlMask) {
+                for (let row = 0; row < operation.Height(); row++) {
+                    operation.data[basis][row] = new Complex(0, 0)
+                }
+                operation.data[basis][basis] = new Complex(1, 0)
+            }
         }
 
         state = operation.Mult(state)
@@ -224,6 +235,7 @@ function Circuit() {
                     <Gate id='palette-X' gateType={GateType.X}/>
                     <Gate id='palette-Y' gateType={GateType.Y}/>
                     <Gate id='palette-Z' gateType={GateType.Z}/>
+                    <Gate id='palette-•' gateType={GateType.Control}/>
                 </div>
 
                 <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>

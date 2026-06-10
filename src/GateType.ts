@@ -3,7 +3,8 @@ const GateType = {
     H: "H",
     X: "X",
     Y: "Y",
-    Z: "Z"
+    Z: "Z",
+    Control: "•"
 }
 
 export type GateTypeValue = (typeof GateType)[keyof typeof GateType]

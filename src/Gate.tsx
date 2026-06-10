@@ -1,4 +1,4 @@
-import GateType, {type GateTypeValue} from './GateType'
+import {type GateTypeValue} from './GateType'
 
 import {useDraggable} from '@dnd-kit/react'
 
