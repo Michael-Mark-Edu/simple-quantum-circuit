@@ -2,7 +2,7 @@ import Gate from './Gate.tsx'
 import GateSlot from './GateSlot.tsx'
 import GateType, {type GateTypeValue} from './GateType.ts'
 
-import {useState} from 'react'
+import {useState, useEffect} from 'react'
 import {DragDropProvider, DragOverlay} from '@dnd-kit/react'
 
 function parseSlotId(id: string) {
@@ -12,7 +12,7 @@ function parseSlotId(id: string) {
 
     if (Number.isNaN(row) || Number.isNaN(col)) return null
 
-    return {row, col}
+    return {col, row}
 }
 
 function parsePaletteGateType(id: string): GateTypeValue | null {
@@ -34,6 +34,24 @@ function Circuit() {
     const [draggedGateType, setDraggedGateType] = useState<GateTypeValue | null>(null)
     const [draggedSourceSlot, setDraggedSourceSlot] = useState<{row: number, col: number} | null>(null)
 
+    useEffect(() => {
+        let tempSlots = slots.map(row => [...row])
+
+        while (tempSlots.length > circuitWidth) tempSlots.pop()
+        while (tempSlots.length < circuitWidth) {
+            let tempArray = Array.from({ length: circuitHeight }, () => null)
+            tempSlots.push(tempArray)
+        }
+
+        for (let i = 0; i < tempSlots.length; i++) {
+            let col = tempSlots[i]
+            while (col.length > circuitHeight) col.pop()
+            while (col.length < circuitHeight) col.push(null)
+        }
+
+        setSlots(tempSlots)
+    }, [circuitWidth, circuitHeight])
+
     return (
         <>
             <DragDropProvider
@@ -53,12 +71,12 @@ function Circuit() {
 
                     setSlots((previousSlots) => {
                         const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                        const gateType = modifiedSlots[source.row][source.col]
+                        const gateType = modifiedSlots[source.col][source.row]
                         if (!gateType) return previousSlots
 
                         setDraggedGateType(gateType)
                         setDraggedSourceSlot(source)
-                        modifiedSlots[source.row][source.col] = null
+                        modifiedSlots[source.col][source.row] = null
 
                         return modifiedSlots
                     })
@@ -72,7 +90,7 @@ function Circuit() {
 
                         setSlots((previousSlots) => {
                             const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                            modifiedSlots[draggedSourceSlot.row][draggedSourceSlot.col] = draggedGateType
+                            modifiedSlots[draggedSourceSlot.col][draggedSourceSlot.row] = draggedGateType
                             return modifiedSlots
                         })
                     }
@@ -96,7 +114,7 @@ function Circuit() {
 
                     setSlots((previousSlots) => {
                         const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                        modifiedSlots[target.row][target.col] = draggedGateType
+                        modifiedSlots[target.col][target.row] = draggedGateType
                         return modifiedSlots
                     })
 
@@ -105,6 +123,20 @@ function Circuit() {
                 }}
             >
 
+                <div>
+                    <label>
+                        # Qubits: <input className='w-10 bg-gray-300' type='number' value={circuitHeight} min='1'
+                        onChange={e => {
+                            setCircuitHeight(parseInt(e.target.value))
+                        }} />
+                    </label>
+                    <label>
+                        Circuit Length: <input className='w-10 bg-gray-300' type='number' value={circuitWidth} min='1'
+                        onChange={e => {
+                            setCircuitWidth(parseInt(e.target.value))
+                        }} />
+                    </label>
+                </div>
 
                 <div className='bg-gray-200 h-20 mb-5'>
                     <Gate id='palette-I' gateType={GateType.I}/>
@@ -115,19 +147,19 @@ function Circuit() {
                 </div>
 
                 <div className="inline-grid gap-2 justify-start content-start" style={{ gridTemplateColumns: `repeat(${circuitWidth}, minmax(0, 1fr))` }}>
-                {Array.from({ length: circuitWidth }, (_, row) =>
-                    Array.from({ length: circuitHeight }, (_, col) => {
+                {Array.from({ length: slots[0]?.length ?? 0 }, (_, row) =>
+                    Array.from({ length: slots.length }, (_, col) => {
                         const id = `${col}-${row}`
                         return (
                           <GateSlot key={id} id={id}>
-                            {slots[row][col] ? (
+                            {slots[col][row] ? (
                                 <Gate
                                     id={id}
-                                    gateType={slots[row][col]!}
+                                    gateType={slots[col][row]!}
                                     onDelete={() => {
                                         setSlots((previousSlots) => {
                                             const modifiedSlots = previousSlots.map((slotRow) => [...slotRow])
-                                            modifiedSlots[row][col] = null
+                                            modifiedSlots[col][row] = null
                                             return modifiedSlots
                                         })
                                     }}
