@@ -18,7 +18,7 @@ class Complex {
             if (this.im >= 0) {
                 return `${this.re.toFixed(decimalPoints)}+${this.im.toFixed(decimalPoints)}i`
             } else {
-                return `${this.re.toFixed(decimalPoints)}-${-this.im.toFixed(decimalPoints)}i`
+                return `${this.re.toFixed(decimalPoints)}-${(-this.im).toFixed(decimalPoints)}i`
             }
         }
     }
